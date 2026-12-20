@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Approve listings</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#EEF3F0;color:#10261E;margin:0;padding:18px;max-width:720px;margin-inline:auto}
+input,button{font:inherit;padding:10px 14px;border-radius:8px;border:1.5px solid #D3DED8}button{background:#D81E6B;color:#fff;border:0;font-weight:700;cursor:pointer}
+.i{background:#fff;border-radius:12px;padding:14px;margin:12px 0;display:flex;gap:14px;flex-wrap:wrap}.i img{width:110px;height:140px;object-fit:cover;border-radius:8px;background:#ccc}
+.i div{flex:1;min-width:200px}.s{font-weight:700}.p{color:#B5651D}.a{color:#2F6B4F}.d{background:#fff;color:#A4262C;border:1.5px solid #A4262C;margin-left:6px}</style></head><body>
+<h1>Approve listings</h1>
+<p><input id="pw" type="password" placeholder="Admin password"> <button id="go">Load</button></p><p id="msg"></p><div id="list"></div>
+<script>
+const $=s=>document.querySelector(s),H=()=>({"x-admin":$("#pw").value,"content-type":"application/json"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){const r=await fetch("/api/admin",{headers:H()});
+ if(!r.ok){$("#msg").textContent="Wrong password, or ADMIN_PASSWORD is not set in Netlify.";$("#list").innerHTML="";return}
+ const a=await r.json();$("#msg").textContent=a.length?a.length+" listings":"No listings yet.";
+ $("#list").innerHTML=a.map(l=>`<div class="i">${l.img?`<img src="${esc(l.img)}" alt="">`:`<img alt="">`}<div>
+ <div class="s ${l.status==="pending"?"p":"a"}">${l.status==="pending"?"Waiting for approval":"Live"}</div>
+ <b>${esc(l.title)}</b><br>₦${Number(l.price).toLocaleString()} · size ${esc(l.size)} · ${esc(l.condition)}<br>
+ ${esc(l.seller)} · <a href="https://wa.me/${esc(l.whatsapp.replace(/\D/g,""))}" target="_blank">${esc(l.whatsapp)}</a><br>${esc(l.details||"")}<br><br>
+ ${l.status==="pending"?`<button data-a="approve" data-id="${l.id}">Approve</button>`:""}<button class="d" data-a="delete" data-id="${l.id}">Delete</button></div></div>`).join("")}
+$("#go").onclick=load;
+$("#list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.a==="delete"&&!confirm("Delete this listing?"))return;
+ await fetch("/api/admin",{method:"POST",headers:H(),body:JSON.stringify({id:b.dataset.id,action:b.dataset.a})});load()};
+</script></body></html>
