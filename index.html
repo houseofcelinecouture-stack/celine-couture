@@ -43,35 +43,3 @@ input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1.5px sol
 .meta{color:var(--soft);font-size:14px}
 .price{font-weight:700;font-size:19px;margin-top:4px}
 .body .btn{margin-top:auto;text-align:center}
-.empty{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--soft)}
-footer{background:var(--ink);color:#C9D8D0;padding:28px 0;font-size:14px}
-footer b{color:#fff}
-dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:92vh}
-dialog::backdrop{background:rgba(16,38,30,.6)}
-dialog form{padding:22px;display:grid;gap:12px}
-dialog h2{font-size:26px}
-label{font-weight:500;font-size:14px;display:grid;gap:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
-.note{font-size:13px;color:var(--soft);margin:0}
-.hp{position:absolute;left:-9999px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;max-width:92vw;display:none;z-index:9}
-</style>
-</head>
-<body>
-<header><div class="wrap"><span class="brand" id="brandName">House of Celine Couture</span><button id="sellTop">Sell clothes</button></div></header>
-
-<main class="wrap">
-  <section class="hero">
-    <h1>Good clothes deserve a second owner.</h1>
-    <p>Buy pre-loved dresses, shoes, bags and native wear from real sellers, or list what you no longer wear in two minutes.</p>
-    <button id="sellHero">List an item</button>
-  </section>
-
-  <section aria-label="Find clothes">
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search dresses, Ankara, sneakers…" aria-label="Search">
-      <select id="size" aria-label="Size"><option value="">All sizes</option></select>
-      <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Cate
