@@ -43,3 +43,147 @@ input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1.5px sol
 .meta{color:var(--soft);font-size:14px}
 .price{font-weight:700;font-size:19px;margin-top:4px}
 .body .btn{margin-top:auto;text-align:center}
+.empty{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--soft)}
+footer{background:var(--ink);color:#C9D8D0;padding:28px 0;font-size:14px}
+footer b{color:#fff}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(16,38,30,.6)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+label{font-weight:500;font-size:14px;display:grid;gap:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.note{font-size:13px;color:var(--soft);margin:0}
+.hp{position:absolute;left:-9999px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;max-width:92vw;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand" id="brandName">House of Celine Couture</span><button id="sellTop">Sell clothes</button></div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Good clothes deserve a second owner.</h1>
+    <p>Buy pre-loved dresses, shoes, bags and native wear from real sellers, or list what you no longer wear in two minutes.</p>
+    <button id="sellHero">List an item</button>
+  </section>
+
+  <section aria-label="Find clothes">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search dresses, Ankara, sneakers…" aria-label="Search">
+      <select id="size" aria-label="Size"><option value="">All sizes</option></select>
+      <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Category"></div>
+    <p id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><b>How buying works.</b> Tap “Message seller” to chat on WhatsApp, agree on price, payment and delivery. Meet in a public place or pay on delivery, and check the item before paying.</div></footer>
+
+<dialog id="dlg">
+  <form id="sellForm">
+    <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <h2>List an item</h2>
+    <label>What are you selling?<input name="title" required maxlength="60" placeholder="e.g. Black satin midi dress"></label>
+    <div class="two">
+      <label>Category<select name="category" id="fCat" required></select></label>
+      <label>Size<input name="size" required maxlength="12" placeholder="M, 42, UK 10"></label>
+    </div>    <label>Details (optional)<textarea name="details" rows="2" maxlength="200" placeholder="Brand, measurements, flaws"></textarea></label>
+    <p class="note">New listings are reviewed before they go live for everyone.</p>
+    <div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button type="submit" id="send">Submit listing</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== EDIT THIS SECTION ===== */
+const CONFIG = {
+  brand: "House of Celine Couture",
+  whatsapp: "2348000000000"   // your number: country code + number, no + or spaces
+};
+const CATEGORIES = ["Dresses","Tops","Trousers & skirts","Native wear","Shoes","Bags"];
+// Add approved listings here. "img" is optional: use a photo file in the same folder, e.g. "dress1.jpg"
+const LISTINGS = [
+  {id:1,title:"Black satin midi dress",category:"Dresses",size:"M",condition:"Like new",price:9500,seller:"Selina",whatsapp:"",img:"",color:"#2A2F45"},
+  {id:2,title:"Ankara two-piece set",category:"Native wear",size:"L",condition:"Good",price:12000,seller:"Selina",whatsapp:"",img:"",color:"#B5651D"},
+  {id:3,title:"White button-up shirt",category:"Tops",size:"S",condition:"Like new",price:4000,seller:"Selina",whatsapp:"",img:"",color:"#7A8C99"},
+  {id:4,title:"High-waist denim jeans",category:"Trousers & skirts",size:"UK 12",condition:"Good",price:6500,seller:"Selina",whatsapp:"",img:"",color:"#3D5A80"},
+  {id:5,title:"Leather block heels",category:"Shoes",size:"40",condition:"Good",price:11000,seller:"Selina",whatsapp:"",img:"",color:"#6B2D3C"},
+  {id:6,title:"Brown crossbody bag",category:"Bags",size:"One size",condition:"Fair",price:5500,seller:"Selina",whatsapp:"",img:"",color:"#7B5B3A"},
+  {id:7,title:"Green wrap maxi skirt",category:"Trousers & skirts",size:"M",condition:"Like new",price:5000,seller:"Selina",whatsapp:"",img:"",color:"#2F6B4F"},
+  {id:8,title:"Red Aso-oke gele and wrapper",category:"Native wear",size:"Free",condition:"Good",price:15000,seller:"Selina",whatsapp:"",img:"",color:"#A4262C"}
+];
+/* ============================= */
+
+const $=s=>document.querySelector(s);
+const state={cat:"All",items:[...LISTINGS]};
+const naira=n=>"₦"+Number(n).toLocaleString("en-NG");
+const hanger='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a2 2 0 1 0-2-2"/><path d="M12 7v2L3 15.5a1.2 1.2 0 0 0 .7 2.2h16.6a1.2 1.2 0 0 0 .7-2.2L12 9"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)};
+
+function waLink(l){
+  let n=(l.whatsapp||CONFIG.whatsapp).replace(/\D/g,"");
+  if(n.startsWith("0"))n="234"+n.slice(1);
+  const msg=`Hi, I'm interested in "${l.title}" (${naira(l.price)}, size ${l.size}) on ${CONFIG.brand}. Is it still available?`;
+  return "https://wa.me/"+n+"?text="+encodeURIComponent(msg);
+}
+
+function render(){
+  const q=$("#q").value.trim().toLowerCase(), size=$("#size").value, sort=$("#sort").value;
+   let list=state.items.filter(l=>(state.cat==="All"||l.category===state.cat)&&(!size||l.size===size)&&(!q||(l.title+" "+l.category+" "+l.seller).toLowerCase().includes(q)));
+  if(sort==="low")list.sort((a,b)=>a.price-b.price);
+  else if(sort==="high")list.sort((a,b)=>b.price-a.price);
+  else list.sort((a,b)=>(b.created||b.id)-(a.created||a.id));
+  $("#count").textContent=list.length+(list.length===1?" item":" items");
+  $("#grid").innerHTML=list.length?list.map(l=>`
+    <article class="card">
+      <div class="pic" style="background-color:${esc(l.color||"#3D5A80")};${l.img?`background-image:url('${esc(l.img)}')`:""}" role="img" aria-label="${esc(l.title)}">
+        ${l.img?"":hanger}<span class="tag">${esc(l.condition)}</span>
+      </div>
+      <div class="body">
+        <h3>${esc(l.title)}</h3>
+        <div class="meta">Size ${esc(l.size)} · ${esc(l.category)}</div>
+        <div class="meta">Sold by ${esc(l.seller)}</div>
+        <div class="price">${naira(l.price)}</div>
+        <a class="btn" href="${waLink(l)}" target="_blank" rel="noopener">Message seller</a>
+      </div>
+    </article>`).join(""):`<p class="empty">No items match. Try another category or size, or list your own.</p>`;
+}
+
+function setup(){
+  $("#brandName").textContent=CONFIG.brand;
+  $("#chips").innerHTML=["All",...CATEGORIES].map(c=>`<button class="chip" aria-pressed="${c==="All"}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;state.cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+  $("#fCat").innerHTML=CATEGORIES.map(c=>`<option>${esc(c)}</option>`).join("");
+  const sizes=[...new Set(LISTINGS.map(l=>l.size))];
+  $("#size").innerHTML='<option value="">All sizes</option>'+sizes.map(s=>`<option>${esc(s)}</option>`).join("");
+  ["#q","#size","#sort"].forEach(s=>$(s).addEventListener("input",render));
+  ["#sellTop","#sellHero"].forEach(s=>$(s).onclick=()=>$("#dlg").showModal());
+  $("#cancel").onclick=()=>$("#dlg").close();
+  render();
+}
+
+function compress(file){return new Promise(res=>{if(!file)return res("");const img=new Image();img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.75))};img.onerror=()=>res("");img.src=URL.createObjectURL(file)})}
+function sizes(){const s=$("#size"),cur=s.value;s.innerHTML='<option value="">All sizes</option>'+[...new Set(state.items.map(l=>l.size))].map(x=>`<option>${esc(x)}</option>`).join("");s.value=cur}
+$("#sellForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.target,fd=new FormData(form),btn=$("#send");
+  btn.disabled=true;btn.textContent="Sending…";
+  const body={bot:fd.get("bot-field")};
+  ["title","category","size","condition","price","seller","whatsapp","details"].forEach(k=>body[k]=fd.get(k));
+  body.photo=await compress($("#fPhoto").files[0]);
+  let msg="Could not send. Check your connection and try again.";
+  try{const r=await fetch("/api/listings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){msg="Listing submitted. It goes live after approval.";form.reset();$("#dlg").close()}else msg=d.error||msg;
+  }catch(_){}
+  btn.disabled=false;btn.textContent="Submit listing";toast(msg);
+});
+async function load(){try{const r=await fetch("/api/listings");if(r.ok){state.items=[...LISTINGS,...await r.json()];sizes();render()}}catch(_){}}
+setup();load();
+</script>
+</body>
+</html>   
