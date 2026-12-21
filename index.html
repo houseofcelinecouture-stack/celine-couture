@@ -91,7 +91,16 @@ label{font-weight:500;font-size:14px;display:grid;gap:4px}
       <label>Category<select name="category" id="fCat" required></select></label>
       <label>Size<input name="size" required maxlength="12" placeholder="M, 42, UK 10"></label>
     </div>    <label>Details (optional)<textarea name="details" rows="2" maxlength="200" placeholder="Brand, measurements, flaws"></textarea></label>
-    <p class="note">New listings are reviewed before they go live for everyone.</p>
+
+    <div class="two">
+      <label>Condition<select name="condition"><option>Like new</option><option>Good</option><option>Fair</option></select></label>
+      <label>Price (₦)<input name="price" type="number" min="100" step="50" required placeholder="8000"></label>
+    </div>
+    <label>Photo<input name="photo" id="fPhoto" type="file" accept="image/*"></label>
+    <div class="two">
+      <label>Your name<input name="seller" required maxlength="40"></label>
+      <label>Your WhatsApp<input name="whatsapp" type="tel" required placeholder="0803 000 0000"></label>
+    </div>    <p class="note">New listings are reviewed before they go live for everyone.</p>
     <div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button type="submit" id="send">Submit listing</button></div>
   </form>
 </dialog>
@@ -101,7 +110,7 @@ label{font-weight:500;font-size:14px;display:grid;gap:4px}
 /* ===== EDIT THIS SECTION ===== */
 const CONFIG = {
   brand: "House of Celine Couture",
-  whatsapp: "2348000000000"   // your number: country code + number, no + or spaces
+  whatsapp: "2348139110716"   // your number: country code + number, no + or spaces
 };
 const CATEGORIES = ["Dresses","Tops","Trousers & skirts","Native wear","Shoes","Bags"];
 // Add approved listings here. "img" is optional: use a photo file in the same folder, e.g. "dress1.jpg"
